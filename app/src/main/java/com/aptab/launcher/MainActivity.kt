@@ -34,10 +34,13 @@ class MainActivity : Activity() {
 
     private fun openGame() {
         val find = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val game = packageManager.queryIntentActivities(find, 0)
-            .map { it.activityInfo.packageName }
-            .firstOrNull { it.startsWith("org.angelauramc.amethyst") }
-        val open = game?.let { packageManager.getLaunchIntentForPackage(it) }
+        val game = packageManager.queryIntentActivities(find, 0).firstOrNull {
+            val id = it.activityInfo.packageName
+            val name = it.loadLabel(packageManager).toString()
+            id != packageName && (id.contains("amethyst") || id.contains("pojav") ||
+                name.contains("Amethyst") || name.contains("Aptab"))
+        }
+        val open = game?.let { packageManager.getLaunchIntentForPackage(it.activityInfo.packageName) }
         if (open != null) startActivity(open) else message("Game app not found")
     }
 
