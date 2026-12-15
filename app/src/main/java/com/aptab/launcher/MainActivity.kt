@@ -10,7 +10,7 @@ import android.widget.*
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("aptab_settings", MODE_PRIVATE) }
-    private val renderers = arrayOf("OpenGL ES", "Vulkan")
+    private val renderers = arrayOf("OpenGL ES", "Vulkan", "LTW")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
