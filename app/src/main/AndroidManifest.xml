@@ -1,16 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <queries>
-        <package android:name="com.movtery.zalithlauncher.v2" />
-        <package android:name="com.movtery.zalithlauncher" />
-        <package android:name="git.artdeell.mjlaunch" />
-        <package android:name="net.kdt.pojavlaunch" />
-    </queries>
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
-        android:label="@string/app_name"
+        android:icon="@drawable/ic_aptab"
+        android:roundIcon="@drawable/ic_aptab"
+        android:label="Aptab Launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
@@ -22,5 +19,4 @@
             </intent-filter>
         </activity>
     </application>
-
 </manifest>
