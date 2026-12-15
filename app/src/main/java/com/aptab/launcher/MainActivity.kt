@@ -2,6 +2,7 @@ package com.aptab.launcher
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -25,12 +26,41 @@ class MainActivity : Activity() {
         }
         screen.addView(label("Aptab Launcher", 34f, Color.rgb(34, 211, 238)))
         screen.addView(label("Author: Aptabgamer", 16f, Color.WHITE))
-        screen.addView(button("▶  PLAY", Color.rgb(34, 197, 94)) {
-            val user = prefs.getString("user", "Player")
-            Toast.makeText(this, "$user, game engine not added yet", Toast.LENGTH_SHORT).show()
-        })
+        screen.addView(button("▶  PLAY", Color.rgb(34, 197, 94)) { openGame() })
         screen.addView(button("⚙  SETTINGS", Color.rgb(59, 130, 246)) { showSettings() })
+        screen.addView(button("☰  VERSIONS", Color.rgb(147, 51, 234)) { showVersions() })
         setContentView(screen)
+    }
+
+    private fun openGame() {
+        val find = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val game = packageManager.queryIntentActivities(find, 0)
+            .map { it.activityInfo.packageName }
+            .firstOrNull { it.startsWith("org.angelauramc.amethyst") }
+        val open = game?.let { packageManager.getLaunchIntentForPackage(it) }
+        if (open != null) startActivity(open) else message("Game app not found")
+    }
+
+    private fun showVersions() {
+        message("Loading versions...")
+        Thread {
+            try {
+                val json = java.net.URL("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").readText()
+                val list = org.json.JSONObject(json).getJSONArray("versions")
+                val ids = Array(list.length()) { list.getJSONObject(it).getString("id") }
+                runOnUiThread {
+                    if (!isFinishing) AlertDialog.Builder(this)
+                        .setTitle("Choose version")
+                        .setItems(ids) { _, i ->
+                            prefs.edit().putString("version", ids[i]).apply()
+                            message("Selected ${ids[i]}")
+                        }
+                        .show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread { message("Could not load. Check internet") }
+            }
+        }.start()
     }
 
     private fun showSettings() {
@@ -101,6 +131,9 @@ class MainActivity : Activity() {
         box.addView(bar)
         return bar
     }
+
+    private fun message(words: String) =
+        Toast.makeText(this, words, Toast.LENGTH_SHORT).show()
 
     private fun label(words: String, size: Float, color: Int) = TextView(this).apply {
         text = words
